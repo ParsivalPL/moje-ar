@@ -35,13 +35,16 @@
         </a-assets>
 
         <a-marker id="marker" type="pattern" url="marker.patt">
-            <a-gltf-model
-                id="obiekt"
-                src="#model-3d"
-                position="0 0 0"
-                rotation="0 0 0"
-                scale="3.5 3.5 3.5">
-            </a-gltf-model>
+            <!-- Lekkie pochylenie (-25 stopni w osi X) sprawia, że na pionowym monitorze widać czołg ładnie z boku/perspektywy, a nie tylko sam dach! -->
+            <a-entity id="uchwyt" rotation="-25 0 0" position="0 0.2 0">
+                <a-gltf-model
+                    id="obiekt"
+                    src="#model-3d"
+                    position="0 0 0"
+                    rotation="0 0 0"
+                    scale="2.2 2.2 2.2">
+                </a-gltf-model>
+            </a-entity>
         </a-marker>
 
         <a-light type="ambient" color="#ffffff" intensity="0.85"></a-light>
@@ -50,38 +53,29 @@
     </a-scene>
 
     <script>
-        // ============================================================
-        // ZMIENIONA ANIMACJA DO ZADANIA 2:
-        // "obrot" | "unoszenie" | "pulsowanie" | "skakanie" | "brak"
-        // ============================================================
         const ANIMACJA = {
-            rodzaj: "unoszenie",   // czołg lekko unosi się nad markerem (zamiast samego obrotu z Zad. 1)
-            czasMs: 3000,         // pełny cykl w 3 sekundy
-            sila: 0.35            // wysokość unoszenia nad markerem
+            rodzaj: "obrot",      // kręci się płynnie wokół osi, pokazując gąsienice, wieżę i lufę z każdej strony
+            czasMs: 5000,         // jeden pełny obrót w 5 sekund
+            sila: 0.35
         };
-        // ============================================================
 
         const obiektEl = document.querySelector("#obiekt");
         const markerEl = document.querySelector("#marker");
         const statusEl = document.querySelector("#status");
 
         const rodzaj = String(ANIMACJA.rodzaj || "obrot").toLowerCase().trim();
-        const czas = Math.max(300, Number(ANIMACJA.czasMs) || 4000);
-        const sila = Math.max(0.05, Math.min(2, Number(ANIMACJA.sila) || 0.4));
+        const czas = Math.max(300, Number(ANIMACJA.czasMs) || 5000);
+        const sila = Math.max(0.05, Math.min(2, Number(ANIMACJA.sila) || 0.35));
 
         let animString = "";
         if (rodzaj === "unoszenie") {
             animString = `property: position; from: 0 0 0; to: 0 ${sila} 0; dir: alternate; loop: true; dur: ${czas}; easing: easeInOutSine`;
-        } else if (rodzaj === "pulsowanie") {
-            const minS = Math.max(0.1, 1 - sila).toFixed(2);
-            const maxS = (1 + sila).toFixed(2);
-            animString = `property: scale; from: ${minS} ${minS} ${minS}; to: ${maxS} ${maxS} ${maxS}; dir: alternate; loop: true; dur: ${czas}; easing: easeInOutQuad`;
         } else if (rodzaj === "skakanie") {
             animString = `property: position; from: 0 0 0; to: 0 ${sila} 0; dir: alternate; loop: true; dur: ${Math.round(czas / 2)}; easing: easeOutQuad`;
         } else if (rodzaj === "brak") {
             animString = "";
         } else {
-            animString = `property: rotation; from: 0 360 0; to: 0 0 0; loop: true; dur: ${czas}; easing: linear`;
+            animString = `property: rotation; from: 0 0 0; to: 0 360 0; loop: true; dur: ${czas}; easing: linear`;
         }
 
         if (animString) {
@@ -94,10 +88,6 @@
 
         markerEl.addEventListener("markerLost", () => {
             statusEl.textContent = "Szukam markera...";
-        });
-
-        obiektEl.addEventListener("model-error", () => {
-            statusEl.textContent = "Brak lub błąd pliku model.glb w repozytorium";
         });
     </script>
 </body>
